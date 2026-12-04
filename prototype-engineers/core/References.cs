@@ -1,5 +1,5 @@
-// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core\). It changes
-// only with a skill update; scripts\update-core.ps1 then refreshes this copy. Do not edit either.
+// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core/). It changes
+// only with a skill update; scripts/update-core.fish then refreshes this copy. Do not edit either.
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;

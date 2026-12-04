@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Offline checker used by scripts\compat-check.ps1: loads a plugin + a game build's DLLs
+  <!-- Offline checker used by scripts/compat-check.fish: loads a plugin + a game build's DLLs
        (without starting the game) and runs the plugin's own SE2Core feature checks. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

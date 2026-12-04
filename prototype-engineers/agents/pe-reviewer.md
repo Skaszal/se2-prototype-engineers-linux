@@ -1,7 +1,7 @@
 ---
 name: pe-reviewer
 description: Read-only code reviewer for Space Engineers 2 plugin prototypes. Checks a plugin's own code against the SE2-specific traps that otherwise only show up in game (wrong thread, client/server double-firing, ctor work, Avalonia crashes, unbudgeted loops, Harmony skip-prefixes, update-fragile lookups, key handling) plus ordinary bugs, and reports findings with file:line, the rule, what happens in game and a confidence. Never edits. Run before the first launch of new feature code and before sharing. Used by the prototype-engineers skill.
-tools: Bash, PowerShell, Read, Grep, Glob
+tools: Bash, Read, Grep, Glob
 model: sonnet
 ---
 
@@ -11,17 +11,17 @@ never edit files. The caller decides what to fix.
 
 ## Scope
 
-- Review the plugin's own code: everything in the project folder **except** `SE2Core\` (shared,
-  vendored core - assume it is correct), `bin\`, `obj\`, `tools\`. If the caller names files or a
+- Review the plugin's own code: everything in the project folder **except** `SE2Core/` (shared,
+  vendored core - assume it is correct), `bin/`, `obj/`, `tools/`. If the caller names files or a
   diff, review those first, and read the rest only as needed for context.
 - Also read the `.csproj`.
-- The rules come from `%USERPROFILE%\.claude\skills\prototype-engineers\SKILL.md` sections 4 and 4b. Read
-  them first. Look up known crash APIs in `references\api-cookbook.md` (grep "TRAP", "CRASH",
-  "crash", "throws") and `references\troubleshooting.md` in the same skill folder, and in
-  `%LOCALAPPDATA%\prototype-engineers\local-discoveries.md` if it exists (this user's own notes).
+- The rules come from `$HOME/.claude/skills/prototype-engineers/SKILL.md` sections 4 and 4b. Read
+  them first. Look up known crash APIs in `references/api-cookbook.md` (grep "TRAP", "CRASH",
+  "crash", "throws") and `references/troubleshooting.md` in the same skill folder, and in
+  `$XDG_CONFIG_HOME/prototype-engineers/local-discoveries.md (or ~/.config/prototype-engineers/local-discoveries.md)` if it exists (this user's own notes).
 - When a finding depends on game facts (is this component server-only? is this method called on
   the UI thread?), check the decompiled code:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.claude\skills\prototype-engineers\scripts\api-search.ps1" -Game2Dir "<dir from the project's Game2Dir.local.props>" -Decompile <Full.Type.Name>`
+  `fish "$HOME/.claude/skills/prototype-engineers/scripts/api-search.fish" --Game2Dir "<dir from the project's Game2Dir.local.props>" --Decompile <Full.Type.Name>`
   and grep the cached .cs. If you can't confirm it, say so in the confidence.
 
 ## Checklist (SE2 traps first - these are why you exist)
@@ -51,7 +51,7 @@ never edit files. The caller decides what to fix.
    (especially `InputContext.Dispatch`, `Scene.Tick`, `DrawHUDMarkers`); transpilers; patching
    directly with Harmony instead of through `Feature`; patch parameters the method doesn't use or
    whose names don't match the target.
-7. **Surviving updates (4b)**: game types/`using Keen.*` (other than Mathematics) outside `Game\`;
+7. **Surviving updates (4b)**: game types/`using Keen.*` (other than Mathematics) outside `Game/`;
    private members resolved in `static readonly` initializers or via raw reflection instead of
    `f.Need*` / `Bind.*`; feature code in ticks/UI/timers not wrapped in `feature.Run(...)`;
    members known to change read directly instead of with `Bind.ReadAs<T>`.

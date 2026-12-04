@@ -11,13 +11,13 @@ namespace __NAME__;
 /// TODO: one paragraph on what the player experiences and how the prototype does it.
 ///
 /// Layout (keeps game updates cheap - see the skill's "Surviving game updates"):
-///   Game\      the ONLY code that touches the game: feature declarations + hooks (Game\Hooks.cs)
+///   Game/      the ONLY code that touches the game: feature declarations + hooks (Game/Hooks.cs)
 ///              and reads/writes of game state. A game update means fixing this folder.
 ///   *.cs       the prototype's own logic, on plain data. No Keen.* namespaces except math.
-///   SE2Core\   shared core, vendored from the skill (log, sessions, features, compat). Don't edit.
+///   SE2Core/   shared core, vendored from the skill (log, sessions, features, compat). Don't edit.
 ///
-/// Load: SpaceEngineers2.exe "-plugins:C:\path\to\__NAME__.dll"
-/// Log:  %APPDATA%\SpaceEngineers2\__SHORT__\__SHORT__*.log
+/// Load: Steam launch argument: -plugins:/path/to/__NAME__.dll
+/// Log:  Steam Proton compatdata/1133870 application-data folder
 /// </summary>
 public class __SHORT__Plugin : IPlugin, IDisposable
 {

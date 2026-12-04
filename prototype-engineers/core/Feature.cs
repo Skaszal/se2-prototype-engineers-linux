@@ -1,5 +1,5 @@
-// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core\). It changes
-// only with a skill update; scripts\update-core.ps1 then refreshes this copy. Do not edit either.
+// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core/). It changes
+// only with a skill update; scripts/update-core.fish then refreshes this copy. Do not edit either.
 using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
@@ -22,7 +22,7 @@ internal sealed class FeatureDeclarationsAttribute : Attribute { }
 /// 2. GUARDED HOOKS. Every patched game method gets a finalizer that catches exceptions thrown by
 ///    THIS plugin's patch code (never the game's own), so a bug or an API change can't crash the
 ///    game. A throwing prefix turns its feature off at once; other hooks after 5 errors.
-/// 3. OFFLINE CHECK. scripts\compat-check.ps1 runs the same declarations against a new game build
+/// 3. OFFLINE CHECK. scripts/compat-check.fish runs the same declarations against a new game build
 ///    without launching it.
 ///
 /// <code>
@@ -43,7 +43,7 @@ internal sealed class FeatureDeclarationsAttribute : Attribute { }
 /// </code>
 /// Write targets as LITERALS (typeof / "Full.Type.Name" plus a "Method" string, patch method via
 /// nameof), so a rename shows up as a clear OFF reason instead of a wrong patch.
-/// Put each feature's game access inside its Define lambda or in Game\ adapter code it calls: a
+/// Put each feature's game access inside its Define lambda or in Game/ adapter code it calls: a
 /// lambda that hits a missing game type throws, and only that feature is switched off.
 /// </summary>
 internal sealed class Feature

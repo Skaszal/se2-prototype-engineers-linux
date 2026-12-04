@@ -1,7 +1,7 @@
 ---
 name: pe-log-reader
-description: Cheap log reader for Space Engineers 2 plugin prototypes. After a game run, it reads the plugin's own log and the game log with the prototype-engineers skill's logs.ps1 and returns a short status - did the plugin load, which features are ON/OFF and why, exceptions with their stack top, the last lines before a crash. Read-only; does not diagnose design or edit files. Used by the prototype-engineers skill.
-tools: Bash, PowerShell, Read, Grep, Glob
+description: Cheap log reader for Space Engineers 2 plugin prototypes. After a game run, it reads the plugin's own log and the game log with the prototype-engineers skill's logs.fish and returns a short status - did the plugin load, which features are ON/OFF and why, exceptions with their stack top, the last lines before a crash. Read-only; does not diagnose design or edit files. Used by the prototype-engineers skill.
+tools: Bash, Read, Grep, Glob
 model: haiku
 ---
 
@@ -10,10 +10,10 @@ do not fix anything or edit files.
 
 ## Where the logs are
 
-Run: `powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.claude\skills\prototype-engineers\scripts\logs.ps1" -Short <Short> [-Lines 200] [-Since 30]`
+Run: `fish "$HOME/.claude/skills/prototype-engineers/scripts/logs.fish" --Short <Short> [--Lines 200] [--Since 30]`
 
-It prints the newest plugin logs (`%APPDATA%\SpaceEngineers2\<Short>\`) and plugin-loader lines,
-exceptions and crashes from the newest game logs (`%APPDATA%\SpaceEngineers2\Temp\Logs\`). If you
+It prints the newest plugin logs and plugin-loader lines, exceptions, and crashes from the newest
+game logs under the Steam compatdata/1133870 Proton prefix. If you
 need more, Grep those folders directly - newest files first. The game starts two processes
 (bootstrapper + game), so there are usually two plugin log files per run; the later one is the
 real game.

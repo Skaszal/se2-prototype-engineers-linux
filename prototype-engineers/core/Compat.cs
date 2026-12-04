@@ -1,11 +1,11 @@
-// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core\). It changes
-// only with a skill update; scripts\update-core.ps1 then refreshes this copy. Do not edit either.
+// SE2Core - shared prototype core. VENDORED from the prototype-engineers skill (core/). It changes
+// only with a skill update; scripts/update-core.fish then refreshes this copy. Do not edit either.
 using System.Text;
 
 namespace SE2Core;
 
 /// <summary>
-/// Entry point for scripts\compat-check.ps1. Its small host loads this plugin plus a game build's
+/// Entry point for scripts/compat-check.fish. Its small host loads this plugin plus a game build's
 /// DLLs (without starting the game), calls <see cref="RunOffline"/> by reflection, and prints the
 /// result. Runs the same feature declarations and checks the game would, but patches nothing.
 /// </summary>

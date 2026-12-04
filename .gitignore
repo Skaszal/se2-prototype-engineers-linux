@@ -1,4 +1,5 @@
-bin/
-obj/
+**/bin/
+**/obj/
+dist/
+Game2Dir.local.props
 *.user
-.vs/

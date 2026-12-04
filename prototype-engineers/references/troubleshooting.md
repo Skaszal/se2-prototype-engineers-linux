@@ -1,41 +1,34 @@
 # Troubleshooting: symptom → cause
 
-Run `scripts/logs.ps1 -Short <Short>` first. Most rows below were each a lost debugging session.
+Run scripts/logs.fish --Short SHORT first. Linux log locations are under Steam's Proton
+compatdata/1133870 prefix, in drive_c/users/steamuser/AppData/Roaming/SpaceEngineers2.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| No plugin log file at all | Plugin not loaded. Game log says "Plugin NOT loaded", or the `-plugins:` arg was split on a space | Quote the whole arg: `"-plugins:C:\path with spaces\X.dll"`. Check the class is public, non-abstract, implements `IPlugin` |
-| Two plugin log files per run | Normal. The game starts a bootstrapper, then relaunches itself with the same args | Read the newest. Never bind ports/pipes/files in the ctor; start them once `VRageCore.HasValue` |
-| Black screen at main menu | (a) Avalonia object created in a static initializer or the ctor, (b) `AllocConsole`, (c) Harmony patch installed from the ctor | Build brushes/controls on the UI thread; log to file; patch lazily from the pump |
-| "TCP port in use" / requests go nowhere | Both processes bound the port | Start the listener lazily after `VRageCore.HasValue`; set `ExclusiveAddressUse = true` |
-| Build error "file is locked by SpaceEngineers2" | Game holds the DLL it loaded | Build to `bin\Debug`, run from the `bin\Deploy` copy (`run-game.ps1` does this). Close the game before redeploying |
-| `Feature "X": OFF - <reason>` in the log | A hook or member that feature needs is missing on this game build (the reason names it) | `api-search.ps1 -Type/-Text` for the new name; add it as `"New\|Old"` in `Game\`, or fix the patch's parameter names. Run `compat-check.ps1` to see every prototype at once |
-| `OFF - uses T.Member, which changed in this game build` / `MissingFieldException` / `MissingMethodException` | Compiled code touches a game member whose type or signature changed (e.g. field → property, or a value got wrapped). Compiles fine against the new build, fails with the old DLL | Read it with `Bind.ReadAs<T>(obj, "Member")` so one DLL works on both builds, or rebuild for the new build |
-| `Feature "X" switched OFF: ...` mid-game | That feature's patch code threw (first exception is in the log in full) | Fix the bug the logged exception points at; the game itself was protected |
-| Build error "Game code outside the Game\ adapter" | A non-`Game\` file has a `using Keen.*` (other than Mathematics) | Move the game-facing code into `Game\` (or a bridge there) and pass plain data to the logic |
-| `X has N overloads - pass args or pick` | The target name is overloaded | `args: new[] { typeof(bool) }`, `pick: m => ...`, or `allOverloads: true` |
-| Patch installs but never fires | Wrong overload, method inlined, or the logic runs on the other scene | Log inside the patch once. Check client vs server. Pick overloads by parameter types |
-| "PATCH TARGET MISSING" in log | Game update renamed/moved it | `api-search.ps1 -Type` / `-Text` to find the new name |
-| Game freezes for seconds | Unbudgeted work on the engine thread | Stopwatch-slice every engine-thread loop (~8 ms), resume from a cursor |
-| Server component reads null/zero on the client | It's `[ServerOnly]` | Read it from `Sessions.Server` |
-| Action from server session silently does nothing | Some network stories need the client narrator (e.g. block placement) | Call with the **client** session's entity |
-| Value read fine, but writing it has no effect | Value was snapshotted into native/Havok at creation | Apply at creation (prefix the Init), then respawn/reload |
-| Character spins / input sticks | Injected `ControlData.Rotation` delta persists | Withdraw the delta next tick |
-| Ship sinks at exactly 9.8 m/s² while "hovering" | GravityMultiplier = 2 trap | Hover via `CustomGravity`, not thrust force |
-| Image is blank / striped / wrong colours | Custom Avalonia bitmap bugs | Packed `Width*4` stride, R,G,B,A order, fill before assigning Source, new bitmap per update |
-| Timing constants off by a ratio | Client tick is not 60 Hz | Measure real dt |
-| `async void` compile warning CS1685 | Game2.Client ships its own `AsyncVoidMethodBuilder` | Use `async Task` |
-| Things appear for a while after load | Grids stream blocks in for ~30 s | Baseline after a settle window |
-| Plugin stopped loading after a Steam update ("Plugin NOT loaded") | Compiled against a different build's DLLs | Rebuild (`run-game.ps1`); run `compat-check.ps1` first to see what changed |
+| No plugin log file | Plugin did not load, or Steam/Proton dropped the launch argument | Check the newest game log for "Plugin NOT loaded"; keep the full -plugins:path argument as one quoted shell argument |
+| Two plugin log files per run | Normal: bootstrapper then game process | Read the newest log. Do not bind ports, pipes, or files in the constructor |
+| Black screen at main menu | Avalonia objects created too early, AllocConsole, or Harmony patching in the constructor | Create UI on the UI thread, log to file, and install patches lazily |
+| TCP port already in use | Both startup processes bound the port | Start the listener lazily after VRageCore.HasValue and set ExclusiveAddressUse |
+| Build error: file locked by SpaceEngineers2 | Game holds the deployed DLL | Build to bin/Debug and deploy a copy to bin/Deploy. Close the game before redeploying |
+| Feature X is OFF | Required game hook or member changed | Run scripts/api-search.fish --Game2Dir PATH --Type REGEX or --Text REGEX; run scripts/compat-check.fish |
+| MissingFieldException or MissingMethodException | Compiled code touches a game member whose type or signature changed | Use Bind.ReadAs<T>(obj, "Member") for unstable members, or rebuild against the installed game |
+| Feature switched OFF mid-game | The plugin hook threw an exception | Use the logged exception and stack trace to fix the hook |
+| Build error: game code outside the Game adapter | A non-Game file uses a game namespace | Move game-facing code into Game/ and pass plain data to the rest of the plugin |
+| Patch installs but never fires | Wrong overload, inlined method, or hook attached to the other scene | Log once inside the patch; inspect the decompiled call site and client/server ownership |
+| PATCH TARGET MISSING | Game update renamed or moved the target | Search with api-search.fish --Type or --Text |
+| Game freezes | Unbudgeted engine-thread work | Slice loops to about 8 ms per tick and resume from a cursor |
+| Server component reads null on client | Component is server-only | Read it from Sessions.Server |
+| Action from server session does nothing | Some network operations need the client session | Call with the client session's entity |
+| Writing a value has no effect | The value was snapshotted into native/Havok state | Apply at creation, then respawn or reload |
+| Character spins or input sticks | Injected ControlData.Rotation delta persists | Withdraw the delta on the next tick |
+| Ship sinks at 9.8 m/s² while hovering | GravityMultiplier trap | Hover through CustomGravity, not thrust force |
+| Image is blank or striped | Avalonia bitmap layout issue | Use packed Width*4 stride, RGBA order, fill before assigning Source, and create a new bitmap per update |
+| Plugin stops loading after Steam update | Compiled against a different game build | Rebuild with run-game.fish and inspect compat-check.fish |
+| Game launches but plugin is not loaded under Proton | Proton configuration does not pass or support plugin loading | Confirm Steam's launch argument and inspect the newest Proton game log; report the setup as unsupported if injection still fails |
 
-## Log locations
+## Debugging technique
 
-- Plugin: `%APPDATA%\SpaceEngineers2\<Short>\`
-- Game: `%APPDATA%\SpaceEngineers2\Temp\Logs\SpaceEngineers2_*.log` (loader lines, exceptions; `[Process Tag Added] : PluginLoaded` confirms load)
-
-## Debugging technique that works
-
-When a picture looks wrong, split the pipeline: dump the raw data to a file from inside the game,
-render it with a tiny standalone console tool that links the **same** source file, and also dump
-the final buffer. That tells "bad data / bad renderer / bad display" apart in one step. Count
-failures that don't throw (NaN, empty results) separately from exceptions.
+When a picture looks wrong, split the pipeline: dump raw data to a file from inside the game,
+render it with a small standalone tool using the same source file, and dump the final buffer.
+That separates bad input data from renderer or display problems. Count silent failures such as
+NaN and empty results separately from exceptions.
