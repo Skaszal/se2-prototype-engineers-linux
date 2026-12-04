@@ -7,7 +7,7 @@ namespace __NAME__.Game;
 /// The plugin's features and every game hook/member each one needs. SE2Core runs Declare() once
 /// the engine is up, checks EVERYTHING exists before patching anything, then patches only the
 /// features that are complete. A game update that removes something switches off just the feature
-/// that needed it, with a log line naming what's gone, and scripts\compat-check.ps1 finds it
+/// that needed it, with a log line naming what's gone, and scripts/compat-check.fish finds it
 /// before anyone launches the new build.
 ///
 /// Rules (they're what make this survive updates):

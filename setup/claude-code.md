@@ -1,14 +1,8 @@
-# Setup flow: Claude Code
+# Setup flow: Claude Code on Linux
 
-1. From the skill's home folder (one level up from this file) run
-   `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1` and show the user what it
-   printed. It links `prototype-engineers` into `%USERPROFILE%\.claude\skills\` and installs the
-   helper agents into `%USERPROFILE%\.claude\agents\`.
-   - "SKIPPED - ... is a real folder": the user has a hand-copied `prototype-engineers` folder in
-     their skills folder. Ask them whether to rename it, then run `install.ps1` again.
-2. The skill and its helper agents load in the user's **next** session. For this session, keep
-   going: read `prototype-engineers\SKILL.md` from the skill's home folder and follow it directly.
-   Until the helper agents are loaded, use the fallback `SKILL.md` describes under "Cheaper helpers".
-3. Go back to `SETUP.md` step 2.
-
-Nothing in `SKILL.md` needs adjusting for you: it is written in Claude Code's terms.
+1. From this repository root, run fish install.fish. It links the skill into ~/.claude/skills and
+   installs the read-only helper-agent instructions into ~/.claude/agents. It preserves any real
+   folder already at the destination and reports it as skipped.
+2. The skill and agents load in the next Claude Code session. For this conversation, read
+   prototype-engineers/SKILL.md and continue with SETUP.md step 2.
+3. Use Fish scripts for all repository operations.

@@ -1,6 +1,6 @@
-// SE2Core - shared prototype core. VENDORED into each plugin's SE2Core\ folder.
-// The original lives in the prototype-engineers skill (core\) and changes only with a skill update;
-// scripts\update-core.ps1 then refreshes every project. Do not edit either copy.
+// SE2Core - shared prototype core. VENDORED into each plugin's SE2Core/ folder.
+// The original lives in the prototype-engineers skill (core/) and changes only with a skill update;
+// scripts/update-core.fish then refreshes every project. Do not edit either copy.
 using System.Collections.Concurrent;
 
 namespace SE2Core;
@@ -8,7 +8,7 @@ namespace SE2Core;
 /// <summary>
 /// Thread-safe file log. Any thread may call <see cref="Write"/>; lines are queued and written by
 /// <see cref="Flush"/> (the plugin's pump calls it), so game threads never wait on disk.
-/// Output: %APPDATA%\SpaceEngineers2\&lt;Short&gt;\&lt;Short&gt;_&lt;time&gt;_&lt;pid&gt;.log - one file per process
+/// Output: SpaceEngineers2/&lt;Short&gt;/&lt;Short&gt;_&lt;time&gt;_&lt;pid&gt;.log in the runtime's application-data folder - one file per process
 /// (the game starts twice, so the newest file is the real game).
 /// Never AllocConsole: a console window on the game's D3D12 present path can black-screen it.
 /// </summary>
